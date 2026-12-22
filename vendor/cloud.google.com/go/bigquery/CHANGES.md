@@ -3,6 +3,27 @@
 
 
 
+## [1.87.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.5...bigquery/v1.87.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
+## [1.86.5](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.4...bigquery/v1.86.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **bigquery:** Expand job retry predicate ([#21090](https://github.com/googleapis/google-cloud-go/issues/21090)) ([eada56f](https://github.com/googleapis/google-cloud-go/commit/eada56f72c363a54b4181be64f211604bb260394))
+
+## [1.86.4](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.3...bigquery/v1.86.4) (2026-11-25)
+
+
+### Bug Fixes
+
+* **bigquery/storage/managedwriter:** Address panic on client close ([#20932](https://github.com/googleapis/google-cloud-go/issues/20932)) ([7a5e14f](https://github.com/googleapis/google-cloud-go/commit/7a5e14f0c362bf7ccdeb9dd160924afe2e2598d2))
+
 ## [1.86.3](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.2...bigquery/v1.86.3) (2026-11-17)
 
 
