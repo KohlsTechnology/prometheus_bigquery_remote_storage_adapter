@@ -768,7 +768,8 @@ func (s ArimaSingleModelForecastingMetrics) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ArrowRecordBatch: Arrow RecordBatch. This feature is not yet available.
+// ArrowRecordBatch: Arrow RecordBatch. Preview
+// (https://cloud.google.com/products/#product-launch-stages)
 type ArrowRecordBatch struct {
 	// SerializedRecordBatch: IPC-serialized Arrow RecordBatch.
 	SerializedRecordBatch string `json:"serializedRecordBatch,omitempty"`
@@ -794,8 +795,8 @@ func (s ArrowRecordBatch) MarshalJSON() ([]byte, error) {
 // https://arrow.apache.org/docs/python/api/datatypes.html and serialized to
 // bytes using IPC:
 // https://arrow.apache.org/docs/format/Columnar.html#serialization-and-interprocess-communication-ipc
-// See code samples on how this message can be deserialized. This feature is
-// not yet available.
+// See code samples on how this message can be deserialized. Preview
+// (https://cloud.google.com/products/#product-launch-stages)
 type ArrowSchema struct {
 	// SerializedSchema: IPC serialized Arrow schema.
 	SerializedSchema string `json:"serializedSchema,omitempty"`
@@ -818,15 +819,15 @@ func (s ArrowSchema) MarshalJSON() ([]byte, error) {
 }
 
 // ArrowSerializationOptions: Contains options specific to Arrow Serialization.
-// This feature is not yet available.
+// Preview (https://cloud.google.com/products/#product-launch-stages)
 type ArrowSerializationOptions struct {
 	// BufferCompression: The compression codec to use for Arrow buffers in
 	// serialized record batches.
 	//
 	// Possible values:
 	//   "COMPRESSION_UNSPECIFIED" - If unspecified no compression will be used.
-	//   "LZ4_FRAME" - LZ4 Frame
-	// (https://github.com/lz4/lz4/blob/dev/doc/lz4_Frame_format.md)
+	//   "LZ4_FRAME" - [LZ4
+	// Frame](https://github.com/lz4/lz4/blob/dev/doc/lz4_Frame_format.md)
 	//   "ZSTD" - Zstandard compression.
 	BufferCompression string `json:"bufferCompression,omitempty"`
 	// PicosTimestampPrecision: Optional. Set timestamp precision option. If not
@@ -1094,6 +1095,15 @@ type BigLakeConfiguration struct {
 	//   "FILE_FORMAT_UNSPECIFIED" - Default Value.
 	//   "PARQUET" - Apache Parquet format.
 	FileFormat string `json:"fileFormat,omitempty"`
+	// MetadataExportMode: Optional. The type of Metadata Export for BigLake
+	// Managed Tables.
+	//
+	// Possible values:
+	//   "METADATA_EXPORT_MODE_UNSPECIFIED" - No export type specified. This will
+	// default to ASYNC.
+	//   "ASYNC" - Async export mode.
+	//   "MANUAL" - Manual metadata export.
+	MetadataExportMode string `json:"metadataExportMode,omitempty"`
 	// StorageUri: Optional. The fully qualified location prefix of the external
 	// folder where table data is stored. The '*' wildcard character is not
 	// allowed. The URI should be in the format `gs://bucket/path_to_table/`
@@ -1105,6 +1115,9 @@ type BigLakeConfiguration struct {
 	//   "TABLE_FORMAT_UNSPECIFIED" - Default Value.
 	//   "ICEBERG" - Apache Iceberg format.
 	TableFormat string `json:"tableFormat,omitempty"`
+	// TableFormatVersion: Optional. The format version of the table. ICEBERG
+	// supported format versions: "2" (Default), "3".
+	TableFormatVersion string `json:"tableFormatVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ConnectionId") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -2271,6 +2284,12 @@ type Dataset struct {
 	// dataset defined in data catalogs outside of BigQuery. Filled out when the
 	// dataset type is EXTERNAL.
 	ExternalDatasetReference *ExternalDatasetReference `json:"externalDatasetReference,omitempty"`
+	// FailoverReservationId: Optional. The failover reservation associated with
+	// the dataset, in regionless format. For example,
+	// `{admin_project}.{failover_reservation}`. To learn about failover
+	// reservations, see Managed disaster recovery overview
+	// (https://cloud.google.com/bigquery/docs/managed-disaster-recovery#overview).
+	FailoverReservationId string `json:"failoverReservationId,omitempty"`
 	// FriendlyName: Optional. A descriptive name for the dataset.
 	FriendlyName string `json:"friendlyName,omitempty"`
 	// Id: Output only. The fully-qualified unique name of the dataset in the
@@ -2309,6 +2328,9 @@ type Dataset struct {
 	// value can be from 48 to 168 hours (2 to 7 days). The default value is 168
 	// hours if this is not set.
 	MaxTimeTravelHours int64 `json:"maxTimeTravelHours,omitempty,string"`
+	// Replicas: Optional. The list of replicas in a cross region replicated or
+	// disaster recovery dataset.
+	Replicas []*Replica `json:"replicas,omitempty"`
 	// ResourceTags: Optional. The tags
 	// (https://cloud.google.com/bigquery/docs/tags) attached to this dataset. Tag
 	// keys are globally unique. Tag key is expected to be in the namespaced
@@ -2972,6 +2994,55 @@ type EncryptionConfiguration struct {
 
 func (s EncryptionConfiguration) MarshalJSON() ([]byte, error) {
 	type NoMethod EncryptionConfiguration
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EndpointGenAiStats: GenAi stats for a single model endpoint and traffic
+// type.
+type EndpointGenAiStats struct {
+	// CacheTokensDetails: List of modalities that were cached in the request
+	// input. There will be one ModalityTokenCount per modality and hence
+	// cache_tokens_details will be at most size N where N is the number of
+	// supported modalities.
+	CacheTokensDetails []*ModalityTokenCount `json:"cacheTokensDetails,omitempty"`
+	// CandidatesTokensDetails: List of modalities that were returned in the
+	// response. There will be one ModalityTokenCount per modality and hence
+	// candidates_tokens_details will be at most size N where N is the number of
+	// supported modalities.
+	CandidatesTokensDetails []*ModalityTokenCount `json:"candidatesTokensDetails,omitempty"`
+	// Endpoint: Name of model endpoint that returns token information. e.g.
+	// gemini-2.0-flash, text-embedding-004, etc
+	Endpoint string `json:"endpoint,omitempty"`
+	// PromptTokensDetails: List of modalities that were processed in the request
+	// input. There will be one ModalityTokenCount per modality and hence
+	// prompt_tokens_details will be at most size N where N is the number of
+	// supported modalities.
+	PromptTokensDetails []*ModalityTokenCount `json:"promptTokensDetails,omitempty"`
+	// ThoughtsTokenCount: Total number of tokens present in thoughts output.
+	ThoughtsTokenCount int64 `json:"thoughtsTokenCount,omitempty,string"`
+	// TrafficType: Traffic type. This shows whether a request consumes
+	// Pay-As-You-Go or Provisioned Throughput quota.
+	//
+	// Possible values:
+	//   "TRAFFIC_TYPE_UNSPECIFIED" - Unspecified request traffic type.
+	//   "ON_DEMAND" - Type for Pay-As-You-Go traffic.
+	//   "PROVISIONED_THROUGHPUT" - Type for Provisioned Throughput traffic.
+	TrafficType string `json:"trafficType,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CacheTokensDetails") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CacheTokensDetails") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EndpointGenAiStats) MarshalJSON() ([]byte, error) {
+	type NoMethod EndpointGenAiStats
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3652,6 +3723,9 @@ type ExternalRuntimeOptions struct {
 	RuntimeConnection string `json:"runtimeConnection,omitempty"`
 	// RuntimeVersion: Optional. Language runtime version. Example: `python-3.11`.
 	RuntimeVersion string `json:"runtimeVersion,omitempty"`
+	// VolumeMounts: Optional. List of volume mounts for the Python UDF container
+	// that executes the managed function.
+	VolumeMounts []*ExternalVolumeMount `json:"volumeMounts,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ContainerCpu") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -3726,6 +3800,35 @@ type ExternalServiceCost struct {
 
 func (s ExternalServiceCost) MarshalJSON() ([]byte, error) {
 	type NoMethod ExternalServiceCost
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ExternalVolumeMount: Configuration of a volume mount for the Python UDF
+// container that executes the managed function.
+type ExternalVolumeMount struct {
+	// MountPath: Optional. The absolute path within the container where the volume
+	// should be mounted.
+	MountPath string `json:"mountPath,omitempty"`
+	// SourcePath: Optional. The absolute path of the source to be mounted, only
+	// support Google Cloud Storage bucket or folder now. Eg: gs://bucket-xxx for
+	// Google Cloud Storage bucket, gs://bucket-xxx/folder1/folder2 for Google
+	// Cloud Storage folder.
+	SourcePath string `json:"sourcePath,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MountPath") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MountPath") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ExternalVolumeMount) MarshalJSON() ([]byte, error) {
+	type NoMethod ExternalVolumeMount
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3960,19 +4063,23 @@ func (s GenAiFunctionStats) MarshalJSON() ([]byte, error) {
 
 // GenAiStats: GenAi stats for the query job.
 type GenAiStats struct {
+	// EndpointStats: List of GenAiStats for the query job. Each item in the list
+	// represents the token consumption for each model endpoint and traffic type
+	// that the query was inferencing against. We only reports up to 50 items.
+	EndpointStats []*EndpointGenAiStats `json:"endpointStats,omitempty"`
 	// ErrorStats: Job level error stats across all GenAi functions
 	ErrorStats *GenAiErrorStats `json:"errorStats,omitempty"`
 	// FunctionStats: Function level stats for GenAI Functions. For more
 	// information, see Generative AI overview
 	// (https://docs.cloud.google.com/bigquery/docs/generative-ai-overview).
 	FunctionStats []*GenAiFunctionStats `json:"functionStats,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "ErrorStats") to
+	// ForceSendFields is a list of field names (e.g. "EndpointStats") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "ErrorStats") to include in API
+	// NullFields is a list of field names (e.g. "EndpointStats") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -4697,6 +4804,36 @@ func (s *InputDataChange) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// InstalledPackage:  Information about a package installed in the routine
+// execution environment.
+type InstalledPackage struct {
+	// Name: Output only. The name of the installed package.
+	Name string `json:"name,omitempty"`
+	// SourceRepository: Output only. The source repository from which this package
+	// was installed. Populated only when the package was installed from an
+	// additional package repository. E.g.
+	// 'https://my-region-python.pkg.dev/my-project/my-repo/simple'
+	SourceRepository string `json:"sourceRepository,omitempty"`
+	// Version: Output only. The version of the installed package.
+	Version string `json:"version,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstalledPackage) MarshalJSON() ([]byte, error) {
+	type NoMethod InstalledPackage
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // IntArray: An array of int.
 type IntArray struct {
 	// Elements: Elements in the int array.
@@ -5034,11 +5171,20 @@ type JobConfigurationExtract struct {
 	// ModelExtractOptions: Optional. Model extract options only applicable when
 	// extracting models.
 	ModelExtractOptions *ModelExtractOptions `json:"modelExtractOptions,omitempty"`
+	// NativeGeographyExportEnabled: Optional. Applicable to formats: PARQUET. If
+	// enabled, BigQuery to Parquet export will write the native Parquet Geography
+	// type instead of the default GeoParquet type.
+	NativeGeographyExportEnabled bool `json:"nativeGeographyExportEnabled,omitempty"`
 	// PrintHeader: Optional. Whether to print out a header row in the results.
 	// Default is true. Not applicable when extracting models.
 	//
 	// Default: true
 	PrintHeader *bool `json:"printHeader,omitempty"`
+	// SecureContext: Optional. A set of key-value pairs representing the secure
+	// context. This can be used to pass sensitive or context-specific information.
+	// They can be retrieved via the SECURE_CONTEXT() function and used to modify
+	// the run-time behavior of an extract job on tables with row access policies.
+	SecureContext *SecureContext `json:"secureContext,omitempty"`
 	// SourceModel: A reference to the model being exported.
 	SourceModel *ModelReference `json:"sourceModel,omitempty"`
 	// SourceTable: A reference to the table being exported.
@@ -5509,6 +5655,11 @@ type JobConfigurationQuery struct {
 	SchemaUpdateOptions []string `json:"schemaUpdateOptions,omitempty"`
 	// ScriptOptions: Options controlling the execution of scripts.
 	ScriptOptions *ScriptOptions `json:"scriptOptions,omitempty"`
+	// SecureContext: Optional. A set of key-value pairs representing the secure
+	// context. This can be used to pass sensitive or context-specific information.
+	// They can be retrieved via the SECURE_CONTEXT() function and used to modify
+	// the run-time behavior of a query.
+	SecureContext *SecureContext `json:"secureContext,omitempty"`
 	// SystemVariables: Output only. System variables for GoogleSQL queries. A
 	// system variable is output if the variable is settable and its value differs
 	// from the system default. "@@" prefix is not included in the name of the
@@ -5613,6 +5764,11 @@ type JobConfigurationTableCopy struct {
 	//   "CLONE" - The source and destination table have the same table type, but
 	// only bill for unique data.
 	OperationType string `json:"operationType,omitempty"`
+	// RecoverFromFailsafeStorage: Optional. Optional. Indicates whether to recover
+	// a table from fail-safe storage when copying from a source table with a
+	// time-travel decorator (`table@`). Only supported for single-region `COPY`
+	// operations (`operation_type` is `COPY` or `OPERATION_TYPE_UNSPECIFIED`).
+	RecoverFromFailsafeStorage bool `json:"recoverFromFailsafeStorage,omitempty"`
 	// SourceTable: [Pick one] Source table to copy.
 	SourceTable *TableReference `json:"sourceTable,omitempty"`
 	// SourceTables: [Pick one] Source tables to copy.
@@ -5828,14 +5984,24 @@ type JobStatistics struct {
 	// execution of the final attempt of this job, as BigQuery may internally
 	// re-attempt to execute the job.
 	FinalExecutionDurationMs int64 `json:"finalExecutionDurationMs,omitempty,string"`
-	// GlobalQueryRemoteRegions: Output only. Regions where the global query
-	// accesses data.
+	// GlobalQueryRemoteRegions: Output only. The list of remote regions from which
+	// a global query accesses data. This field is populated only for parent global
+	// query jobs in the primary execution region. It is empty for child global
+	// query jobs and single-region queries. For more information, see Global
+	// queries (https://cloud.google.com/bigquery/docs/global-queries).
 	GlobalQueryRemoteRegions []string `json:"globalQueryRemoteRegions,omitempty"`
 	// Load: Output only. Statistics for a load job.
 	Load *JobStatistics3 `json:"load,omitempty"`
 	// NumChildJobs: Output only. Number of child jobs executed.
 	NumChildJobs int64 `json:"numChildJobs,omitempty,string"`
-	// ParentGlobalQueryJob: Output only. The global query that created this job.
+	// ParentGlobalQueryJob: Output only. Reference to the parent global query job,
+	// if this is a child global query job. This field is populated only for child
+	// global query jobs (remote subqueries or cross-region table copy jobs)
+	// executed in remote regions on behalf of a global query. It contains the
+	// project ID, job ID, and location of the parent global query job. It is unset
+	// for parent global query jobs and single-region queries. For more
+	// information, see Global queries
+	// (https://cloud.google.com/bigquery/docs/global-queries).
 	ParentGlobalQueryJob *JobReference `json:"parentGlobalQueryJob,omitempty"`
 	// ParentJobId: Output only. If this is a child job, specifies the job ID of
 	// the parent.
@@ -5846,8 +6012,8 @@ type JobStatistics struct {
 	QuotaDeferments []string `json:"quotaDeferments,omitempty"`
 	// ReservationGroupPath: Output only. The reservation group path of the
 	// reservation assigned to this job. This field has a limit of 10 nested
-	// reservation groups. This is to maintain consistency between reservatins info
-	// schema and jobs info schema. The first reservation group is the root
+	// reservation groups. This is to maintain consistency between reservations
+	// info schema and jobs info schema. The first reservation group is the root
 	// reservation group and the last is the leaf or lowest level reservation
 	// group.
 	ReservationGroupPath []string `json:"reservationGroupPath,omitempty"`
@@ -6026,6 +6192,8 @@ type JobStatistics2 struct {
 	QueryInfo *QueryInfo `json:"queryInfo,omitempty"`
 	// QueryPlan: Output only. Describes execution plan for the query.
 	QueryPlan []*ExplainQueryStage `json:"queryPlan,omitempty"`
+	// ReferencedLogicalViews: Output only. Referenced logical views for the job.
+	ReferencedLogicalViews []*TableReference `json:"referencedLogicalViews,omitempty"`
 	// ReferencedPropertyGraphs: Output only. Referenced property graphs for the
 	// job. Queries that reference more than 50 property graphs will not have a
 	// complete list.
@@ -6040,6 +6208,8 @@ type JobStatistics2 struct {
 	// Schema: Output only. The schema of the results. Present only for successful
 	// dry run of non-legacy SQL queries.
 	Schema *TableSchema `json:"schema,omitempty"`
+	// SearchIndexingStats: Output only. Search indexing specific statistics.
+	SearchIndexingStats *SearchIndexingStats `json:"searchIndexingStats,omitempty"`
 	// SearchStatistics: Output only. Search query specific statistics.
 	SearchStatistics *SearchStatistics `json:"searchStatistics,omitempty"`
 	// SparkStatistics: Output only. Statistics of a Spark procedure job.
@@ -6057,6 +6227,8 @@ type JobStatistics2 struct {
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-manipulation-language)
 	// statement. * `MERGE`: `MERGE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-manipulation-language)
+	// statement. * `TRUNCATE_TABLE`: `TRUNCATE TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax#truncate_table_statement)
 	// statement. * `CREATE_TABLE`: `CREATE TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_table_statement)
 	// statement, without `AS SELECT`. * `CREATE_TABLE_AS_SELECT`: `CREATE TABLE AS
@@ -6078,10 +6250,28 @@ type JobStatistics2 struct {
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_row_access_policy_statement)
 	// statement. * `CREATE_SCHEMA`: `CREATE SCHEMA`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_schema_statement)
+	// statement. * `CREATE_EXTERNAL_SCHEMA`: `CREATE EXTERNAL SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_schema_statement)
+	// statement. * `CREATE_EXTERNAL_TABLE`: `CREATE EXTERNAL TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_table_statement)
 	// statement. * `CREATE_SNAPSHOT_TABLE`: `CREATE SNAPSHOT TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_snapshot_table_statement)
 	// statement. * `CREATE_SEARCH_INDEX`: `CREATE SEARCH INDEX`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_search_index_statement)
+	// statement. * `CREATE_VECTOR_INDEX`: `CREATE VECTOR INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_vector_index_statement)
+	// statement. * `CREATE_CONNECTION`: `CREATE CONNECTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_connection_statement)
+	// statement. * `CREATE_DATA_POLICY`: `CREATE DATA_POLICY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_data_policy_statement)
+	// statement. * `CREATE_PROPERTY_GRAPH`: `CREATE PROPERTY GRAPH`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/graph-schema-statements#gql_create_graph)
+	// statement. * `CREATE_CAPACITY`: `CREATE CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_capacity_statement)
+	// statement. * `CREATE_RESERVATION`: `CREATE RESERVATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_reservation_statement)
+	// statement. * `CREATE_ASSIGNMENT`: `CREATE ASSIGNMENT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_assignment_statement)
 	// statement. * `DROP_TABLE`: `DROP TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_table_statement)
 	// statement. * `DROP_EXTERNAL_TABLE`: `DROP EXTERNAL TABLE`
@@ -6092,21 +6282,37 @@ type JobStatistics2 struct {
 	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-drop-model)
 	// statement. * `DROP_MATERIALIZED_VIEW`: `DROP MATERIALIZED VIEW`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
-	// statement. * `DROP_FUNCTION` : `DROP FUNCTION`
+	// statement. * `DROP_FUNCTION`: `DROP FUNCTION`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_function_statement)
-	// statement. * `DROP_TABLE_FUNCTION` : `DROP TABLE FUNCTION`
+	// statement. * `DROP_TABLE_FUNCTION`: `DROP TABLE FUNCTION`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_table_function)
 	// statement. * `DROP_PROCEDURE`: `DROP PROCEDURE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_procedure_statement)
 	// statement. * `DROP_SEARCH_INDEX`: `DROP SEARCH INDEX`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_search_index)
+	// statement. * `DROP_VECTOR_INDEX`: `DROP VECTOR INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_vector_index)
 	// statement. * `DROP_SCHEMA`: `DROP SCHEMA`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_schema_statement)
+	// statement. * `UNDROP_SCHEMA`: `UNDROP SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#undrop_schema_statement)
 	// statement. * `DROP_SNAPSHOT_TABLE`: `DROP SNAPSHOT TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_snapshot_table_statement)
 	// statement. * `DROP_ROW_ACCESS_POLICY`: [`DROP ALL] ROW ACCESS
 	// POLICY|POLICIES`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_row_access_policy_statement)
+	// statement. * `DROP_CONNECTION`: `DROP CONNECTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_connection_statement)
+	// statement. * `DROP_DATA_POLICY`: `DROP DATA_POLICY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_data_policy)
+	// statement. * `DROP_PROPERTY_GRAPH`: `DROP PROPERTY GRAPH`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/graph-schema-statements#gql_drop_graph)
+	// statement. * `DROP_CAPACITY`: `DROP CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_capacity_statement)
+	// statement. * `DROP_RESERVATION`: `DROP RESERVATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_reservation_statement)
+	// statement. * `DROP_ASSIGNMENT`: `DROP ASSIGNMENT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_assignment_statement)
 	// statement. * `ALTER_TABLE`: `ALTER TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_table_set_options_statement)
 	// statement. * `ALTER_VIEW`: `ALTER VIEW`
@@ -6115,20 +6321,62 @@ type JobStatistics2 struct {
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_materialized_view_set_options_statement)
 	// statement. * `ALTER_SCHEMA`: `ALTER SCHEMA`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_schema_set_options_statement)
+	// statement. * `ALTER_MODEL`: `ALTER MODEL`
+	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-alter-model)
+	// statement. * `ALTER_SEARCH_INDEX`: `ALTER SEARCH INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_search_index_statement)
+	// statement. * `ALTER_VECTOR_INDEX`: `ALTER VECTOR INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_vector_index_rebuild_statement)
+	// statement. * `ALTER_CONNECTION`: `ALTER CONNECTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_connection_set_options_statement)
+	// statement. * `ALTER_DATA_POLICY`: `ALTER DATA_POLICY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_data_policy_statement)
+	// statement. * `ALTER_PROJECT`: `ALTER PROJECT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_project_set_options_statement)
+	// statement. * `ALTER_ORGANIZATION`: `ALTER ORGANIZATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_organization_set_options_statement)
+	// statement. * `ALTER_BI_CAPACITY`: `ALTER BI_CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_bi_capacity_set_options_statement)
+	// statement. * `ALTER_CAPACITY`: `ALTER CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_capacity_set_options_statement)
+	// statement. * `ALTER_RESERVATION`: `ALTER RESERVATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_reservation_set_options_statement)
 	// statement. * `SCRIPT`: `SCRIPT`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language).
-	// * `TRUNCATE_TABLE`: `TRUNCATE TABLE`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax#truncate_table_statement)
-	// statement. * `CREATE_EXTERNAL_TABLE`: `CREATE EXTERNAL TABLE`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_table_statement)
-	// statement. * `EXPORT_DATA`: `EXPORT DATA`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/other-statements#export_data_statement)
-	// statement. * `EXPORT_MODEL`: `EXPORT MODEL`
-	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-export-model)
-	// statement. * `LOAD_DATA`: `LOAD DATA`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/other-statements#load_data_statement)
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language)
 	// statement. * `CALL`: `CALL`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#call)
+	// statement. * `BEGIN_TRANSACTION`: `BEGIN TRANSACTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#begin_transaction)
+	// statement. * `COMMIT_TRANSACTION`: `COMMIT TRANSACTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#commit_transaction)
+	// statement. * `ROLLBACK_TRANSACTION`: `ROLLBACK TRANSACTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#rollback_transaction)
+	// statement. * `EXPORT_DATA`: `EXPORT DATA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/export-statements#export_data_statement)
+	// statement. * `EXPORT_MODEL`: `EXPORT MODEL`
+	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-export-model)
+	// statement. * `EXPORT_METADATA`: `EXPORT TABLE METADATA`
+	// (https://cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery)
+	// statement, for BigLake Iceberg tables. * `LOAD_DATA`: `LOAD DATA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/load-statements#load_data_statement)
+	// statement. * `GRANT_ON_SCHEMA`: `GRANT ... ON SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. * `GRANT_ON_TABLE`: `GRANT ... ON TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. Also used for `GRANT ... ON EXTERNAL TABLE`. * `GRANT_ON_VIEW`:
+	// `GRANT ... ON VIEW`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. * `GRANT_ON_PROJECT`: `GRANT ... ON PROJECT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. * `REVOKE_ON_SCHEMA`: `REVOKE ... ON SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
+	// statement. * `REVOKE_ON_TABLE`: `REVOKE ... ON TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
+	// statement. Also used for `REVOKE ... ON EXTERNAL TABLE`. * `REVOKE_ON_VIEW`:
+	// `REVOKE ... ON VIEW`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
+	// statement. * `REVOKE_ON_PROJECT`: `REVOKE ... ON PROJECT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
 	// statement.
 	StatementType string `json:"statementType,omitempty"`
 	// Timeline: Output only. Describes a timeline of job execution.
@@ -6166,6 +6414,9 @@ type JobStatistics2 struct {
 	// UndeclaredQueryParameters: Output only. GoogleSQL only: list of undeclared
 	// query parameters detected during a dry run validation.
 	UndeclaredQueryParameters []*QueryParameter `json:"undeclaredQueryParameters,omitempty"`
+	// VectorSearchIndexingStats: Output only. Vector Search indexing specific
+	// statistics.
+	VectorSearchIndexingStats *VectorSearchIndexingStats `json:"vectorSearchIndexingStats,omitempty"`
 	// VectorSearchStatistics: Output only. Vector Search query specific
 	// statistics.
 	VectorSearchStatistics *VectorSearchStatistics `json:"vectorSearchStatistics,omitempty"`
@@ -6907,6 +7158,38 @@ type MlStatistics struct {
 
 func (s MlStatistics) MarshalJSON() ([]byte, error) {
 	type NoMethod MlStatistics
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ModalityTokenCount: Modality token count for a single modality.
+type ModalityTokenCount struct {
+	// Modality: The modality associated with this token count.
+	//
+	// Possible values:
+	//   "MODALITY_UNSPECIFIED" - Unspecified modality.
+	//   "TEXT" - Plain text.
+	//   "IMAGE" - Image.
+	//   "VIDEO" - Video.
+	//   "AUDIO" - Audio.
+	//   "DOCUMENT" - Document, e.g. PDF.
+	Modality string `json:"modality,omitempty"`
+	// TokenCount: Number of tokens.
+	TokenCount int64 `json:"tokenCount,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "Modality") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Modality") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ModalityTokenCount) MarshalJSON() ([]byte, error) {
+	type NoMethod ModalityTokenCount
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -7667,23 +7950,35 @@ func (s PruningStats) MarshalJSON() ([]byte, error) {
 
 // PythonOptions: Options for a user-defined Python function.
 type PythonOptions struct {
+	// BuildConnection: Optional. Fully qualified name of the connection whose
+	// service account will be used to authenticate to private package repositories
+	// during build-time. Format:
+	// "projects/{project_id}/locations/{location_id}/connections/{connection_id}"
+	BuildConnection string `json:"buildConnection,omitempty"`
 	// EntryPoint: Required. The name of the function defined in Python code as the
 	// entry point when the Python UDF is invoked.
 	EntryPoint string `json:"entryPoint,omitempty"`
+	// ExtraPackageRepositories: Optional. The list of additional package
+	// repositories to search when resolving Python packages. These repositories
+	// are searched in addition to the default public PyPI. Only repositories
+	// hosted in Artifact Registry (.pkg.dev) are supported. Only pre-compiled
+	// Wheel (.whl) packages are supported from these repositories. E.g.
+	// ['https://my-region-python.pkg.dev/my-project/my-repo/simple']
+	ExtraPackageRepositories []string `json:"extraPackageRepositories,omitempty"`
 	// Packages: Optional. A list of Python package names along with versions to be
 	// installed. Example: ["pandas>=2.1", "google-cloud-translate==3.11"]. For
 	// more information, see Use third-party packages
 	// (https://cloud.google.com/bigquery/docs/user-defined-functions-python#third-party-packages).
 	Packages []string `json:"packages,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "EntryPoint") to
+	// ForceSendFields is a list of field names (e.g. "BuildConnection") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "EntryPoint") to include in API
-	// requests with the JSON null value. By default, fields with empty values are
-	// omitted from API requests. See
+	// NullFields is a list of field names (e.g. "BuildConnection") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -7929,12 +8224,12 @@ type QueryRequest struct {
 	QueryParameters []*QueryParameter `json:"queryParameters,omitempty"`
 	// QueryResultsFormat: Optional. The query results format. If the value is
 	// anything other than `STRUCT_ENCODING` or unspecified: * The schema of the
-	// results will be provided in `QueryResponse.results_schema` field. * The
-	// results of the first page will be provided in `QueryResponse.results` field.
-	// * The `QueryResponse.rows` will not be populated. * The
-	// `QueryResponse.schema` for `QueryResponse.rows` will also not be populated
-	// since it is the schema of the `QueryResponse.rows`. This feature is not yet
-	// available.
+	// results is provided in the `QueryResponse.results_schema` field. * The
+	// results of the first page are provided in the `QueryResponse.results` field.
+	// * The `QueryResponse.rows` is not populated. * The `QueryResponse.schema`
+	// for `QueryResponse.rows` is not populated since it is the schema of the
+	// `QueryResponse.rows`. Preview
+	// (https://cloud.google.com/products/#product-launch-stages)
 	//
 	// Possible values:
 	//   "QUERY_RESULTS_FORMAT_UNSPECIFIED" - If unspecified it will default to
@@ -7942,7 +8237,7 @@ type QueryRequest struct {
 	//   "STRUCT_ENCODING" - Default encoding of results as struct in
 	// `QueryResponse.rows`
 	//   "ARROW" - Arrow is a standard open source column-based message format. See
-	// https://arrow.apache.org/ for more details.
+	// the Apache Arrow documentation for more details.
 	QueryResultsFormat string `json:"queryResultsFormat,omitempty"`
 	// RequestId: Optional. A unique user provided identifier to ensure idempotent
 	// behavior for queries. Note that this is different from the job_id. It has
@@ -7971,6 +8266,11 @@ type QueryRequest struct {
 	// the project or organization to have `reservation_override_mode` set to
 	// `ALLOW_ANY_OVERRIDE`.
 	Reservation string `json:"reservation,omitempty"`
+	// SecureContext: Optional. A set of key-value pairs representing the secure
+	// context. This can be used to pass sensitive or context-specific information.
+	// They can be retrieved via the SECURE_CONTEXT() function and used to modify
+	// the run-time behavior of a query.
+	SecureContext *SecureContext `json:"secureContext,omitempty"`
 	// TimeoutMs: Optional. Optional: Specifies the maximum amount of time, in
 	// milliseconds, that the client is willing to wait for the query to complete.
 	// By default, this limit is 10 seconds (10,000 milliseconds). If the query is
@@ -8071,7 +8371,8 @@ type QueryResponse struct {
 	// statement. Present only for DML statements INSERT, UPDATE or DELETE.
 	NumDmlAffectedRows int64 `json:"numDmlAffectedRows,omitempty,string"`
 	// PageRowCount: Output only. The number of rows out of `total_rows` returned
-	// in this response. This feature is not yet available.
+	// in this response. Preview
+	// (https://cloud.google.com/products/#product-launch-stages)
 	PageRowCount int64 `json:"pageRowCount,omitempty,string"`
 	// PageToken: A token used for paging results. A non-empty token indicates that
 	// additional results are available. To see additional results, query the
@@ -8109,6 +8410,8 @@ type QueryResponse struct {
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-manipulation-language)
 	// statement. * `MERGE`: `MERGE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-manipulation-language)
+	// statement. * `TRUNCATE_TABLE`: `TRUNCATE TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax#truncate_table_statement)
 	// statement. * `CREATE_TABLE`: `CREATE TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_table_statement)
 	// statement, without `AS SELECT`. * `CREATE_TABLE_AS_SELECT`: `CREATE TABLE AS
@@ -8130,10 +8433,28 @@ type QueryResponse struct {
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_row_access_policy_statement)
 	// statement. * `CREATE_SCHEMA`: `CREATE SCHEMA`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_schema_statement)
+	// statement. * `CREATE_EXTERNAL_SCHEMA`: `CREATE EXTERNAL SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_schema_statement)
+	// statement. * `CREATE_EXTERNAL_TABLE`: `CREATE EXTERNAL TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_table_statement)
 	// statement. * `CREATE_SNAPSHOT_TABLE`: `CREATE SNAPSHOT TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_snapshot_table_statement)
 	// statement. * `CREATE_SEARCH_INDEX`: `CREATE SEARCH INDEX`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_search_index_statement)
+	// statement. * `CREATE_VECTOR_INDEX`: `CREATE VECTOR INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_vector_index_statement)
+	// statement. * `CREATE_CONNECTION`: `CREATE CONNECTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_connection_statement)
+	// statement. * `CREATE_DATA_POLICY`: `CREATE DATA_POLICY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_data_policy_statement)
+	// statement. * `CREATE_PROPERTY_GRAPH`: `CREATE PROPERTY GRAPH`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/graph-schema-statements#gql_create_graph)
+	// statement. * `CREATE_CAPACITY`: `CREATE CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_capacity_statement)
+	// statement. * `CREATE_RESERVATION`: `CREATE RESERVATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_reservation_statement)
+	// statement. * `CREATE_ASSIGNMENT`: `CREATE ASSIGNMENT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_assignment_statement)
 	// statement. * `DROP_TABLE`: `DROP TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_table_statement)
 	// statement. * `DROP_EXTERNAL_TABLE`: `DROP EXTERNAL TABLE`
@@ -8144,21 +8465,37 @@ type QueryResponse struct {
 	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-drop-model)
 	// statement. * `DROP_MATERIALIZED_VIEW`: `DROP MATERIALIZED VIEW`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
-	// statement. * `DROP_FUNCTION` : `DROP FUNCTION`
+	// statement. * `DROP_FUNCTION`: `DROP FUNCTION`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_function_statement)
-	// statement. * `DROP_TABLE_FUNCTION` : `DROP TABLE FUNCTION`
+	// statement. * `DROP_TABLE_FUNCTION`: `DROP TABLE FUNCTION`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_table_function)
 	// statement. * `DROP_PROCEDURE`: `DROP PROCEDURE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_procedure_statement)
 	// statement. * `DROP_SEARCH_INDEX`: `DROP SEARCH INDEX`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_search_index)
+	// statement. * `DROP_VECTOR_INDEX`: `DROP VECTOR INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_vector_index)
 	// statement. * `DROP_SCHEMA`: `DROP SCHEMA`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_schema_statement)
+	// statement. * `UNDROP_SCHEMA`: `UNDROP SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#undrop_schema_statement)
 	// statement. * `DROP_SNAPSHOT_TABLE`: `DROP SNAPSHOT TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_snapshot_table_statement)
 	// statement. * `DROP_ROW_ACCESS_POLICY`: [`DROP ALL] ROW ACCESS
 	// POLICY|POLICIES`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_row_access_policy_statement)
+	// statement. * `DROP_CONNECTION`: `DROP CONNECTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_connection_statement)
+	// statement. * `DROP_DATA_POLICY`: `DROP DATA_POLICY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_data_policy)
+	// statement. * `DROP_PROPERTY_GRAPH`: `DROP PROPERTY GRAPH`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/graph-schema-statements#gql_drop_graph)
+	// statement. * `DROP_CAPACITY`: `DROP CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_capacity_statement)
+	// statement. * `DROP_RESERVATION`: `DROP RESERVATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_reservation_statement)
+	// statement. * `DROP_ASSIGNMENT`: `DROP ASSIGNMENT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_assignment_statement)
 	// statement. * `ALTER_TABLE`: `ALTER TABLE`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_table_set_options_statement)
 	// statement. * `ALTER_VIEW`: `ALTER VIEW`
@@ -8167,20 +8504,62 @@ type QueryResponse struct {
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_materialized_view_set_options_statement)
 	// statement. * `ALTER_SCHEMA`: `ALTER SCHEMA`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_schema_set_options_statement)
+	// statement. * `ALTER_MODEL`: `ALTER MODEL`
+	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-alter-model)
+	// statement. * `ALTER_SEARCH_INDEX`: `ALTER SEARCH INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_search_index_statement)
+	// statement. * `ALTER_VECTOR_INDEX`: `ALTER VECTOR INDEX`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_vector_index_rebuild_statement)
+	// statement. * `ALTER_CONNECTION`: `ALTER CONNECTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_connection_set_options_statement)
+	// statement. * `ALTER_DATA_POLICY`: `ALTER DATA_POLICY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_data_policy_statement)
+	// statement. * `ALTER_PROJECT`: `ALTER PROJECT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_project_set_options_statement)
+	// statement. * `ALTER_ORGANIZATION`: `ALTER ORGANIZATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_organization_set_options_statement)
+	// statement. * `ALTER_BI_CAPACITY`: `ALTER BI_CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_bi_capacity_set_options_statement)
+	// statement. * `ALTER_CAPACITY`: `ALTER CAPACITY`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_capacity_set_options_statement)
+	// statement. * `ALTER_RESERVATION`: `ALTER RESERVATION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_reservation_set_options_statement)
 	// statement. * `SCRIPT`: `SCRIPT`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language).
-	// * `TRUNCATE_TABLE`: `TRUNCATE TABLE`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax#truncate_table_statement)
-	// statement. * `CREATE_EXTERNAL_TABLE`: `CREATE EXTERNAL TABLE`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_external_table_statement)
-	// statement. * `EXPORT_DATA`: `EXPORT DATA`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/other-statements#export_data_statement)
-	// statement. * `EXPORT_MODEL`: `EXPORT MODEL`
-	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-export-model)
-	// statement. * `LOAD_DATA`: `LOAD DATA`
-	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/other-statements#load_data_statement)
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language)
 	// statement. * `CALL`: `CALL`
 	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#call)
+	// statement. * `BEGIN_TRANSACTION`: `BEGIN TRANSACTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#begin_transaction)
+	// statement. * `COMMIT_TRANSACTION`: `COMMIT TRANSACTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#commit_transaction)
+	// statement. * `ROLLBACK_TRANSACTION`: `ROLLBACK TRANSACTION`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language#rollback_transaction)
+	// statement. * `EXPORT_DATA`: `EXPORT DATA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/export-statements#export_data_statement)
+	// statement. * `EXPORT_MODEL`: `EXPORT MODEL`
+	// (https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-export-model)
+	// statement. * `EXPORT_METADATA`: `EXPORT TABLE METADATA`
+	// (https://cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery)
+	// statement, for BigLake Iceberg tables. * `LOAD_DATA`: `LOAD DATA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/load-statements#load_data_statement)
+	// statement. * `GRANT_ON_SCHEMA`: `GRANT ... ON SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. * `GRANT_ON_TABLE`: `GRANT ... ON TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. Also used for `GRANT ... ON EXTERNAL TABLE`. * `GRANT_ON_VIEW`:
+	// `GRANT ... ON VIEW`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. * `GRANT_ON_PROJECT`: `GRANT ... ON PROJECT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#grant_statement)
+	// statement. * `REVOKE_ON_SCHEMA`: `REVOKE ... ON SCHEMA`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
+	// statement. * `REVOKE_ON_TABLE`: `REVOKE ... ON TABLE`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
+	// statement. Also used for `REVOKE ... ON EXTERNAL TABLE`. * `REVOKE_ON_VIEW`:
+	// `REVOKE ... ON VIEW`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
+	// statement. * `REVOKE_ON_PROJECT`: `REVOKE ... ON PROJECT`
+	// (https://cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language#revoke_statement)
 	// statement.
 	StatementType string `json:"statementType,omitempty"`
 	// TotalBytesBilled: Output only. If the project is configured to use on-demand
@@ -8557,6 +8936,139 @@ func (s RemoteModelInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Replica: The replica metadata of the dataset. If the dataset has two or more
+// replicas, it's considered a cross-region replicated (CRR) dataset.
+type Replica struct {
+	// BackfillCompletionTime: Output only. The time when the backfill was
+	// completed and the replica is ready to use.
+	BackfillCompletionTime string `json:"backfillCompletionTime,omitempty"`
+	// CreationTime: Output only. The timestamp when the replica was created. For
+	// any dataset's first replica, this matches the dataset's `creation_time`.
+	CreationTime string `json:"creationTime,omitempty"`
+	// FailoverReservationUri: Output only. The failover reservation resource name
+	// for the replica's region if this replica is used for disaster recovery (DR).
+	// Fully-qualified format, for example:
+	// "projects/{project}/locations/{location}/reservations/{reservation}". The
+	// location portion of the format is uppercase if "US" or "EU", otherwise a
+	// lowercase cloud region like "asia-northeast1".
+	FailoverReservationUri string `json:"failoverReservationUri,omitempty"`
+	// Id: Required. The user-visible string identifier for this dataset replica.
+	// For example, `us-east4-replica`.
+	Id string `json:"id,omitempty"`
+	// Location: Required. The logical BigQuery region where this replica is
+	// located. This is uppercase if "US" or "EU", otherwise a lowercase cloud
+	// region like "asia-northeast1". For more information, see Dataset locations
+	// (https://cloud.google.com/bigquery/docs/locations).
+	Location string `json:"location,omitempty"`
+	// PrimaryAssignmentCompletionTime: Output only. After a new primary assignment
+	// is made, this is the time that the dataset's data has been fully replicated
+	// to the replica, and after which the system uses current reads in the new
+	// primary replica.
+	PrimaryAssignmentCompletionTime string `json:"primaryAssignmentCompletionTime,omitempty"`
+	// PrimaryAssignmentTime: Output only. The time at which the replica was
+	// assigned primary. Only one replica has this field populated at any point.
+	PrimaryAssignmentTime string `json:"primaryAssignmentTime,omitempty"`
+	// ReplicaOptions: Optional. Contains modification options for the replica,
+	// such as setting a Cloud KMS key.
+	ReplicaOptions *ReplicaOptions `json:"replicaOptions,omitempty"`
+	// ReplicaState: Output only. The current replication state of the replica.
+	//
+	// Possible values:
+	//   "REPLICA_STATE_UNSPECIFIED" - Should never be set.
+	//   "PRIMARY" - The replica is the primary. All routing by default goes to the
+	// primary, and only the primary is writable.
+	//   "SECONDARY" - The replica is the secondary and is read-only.
+	//   "ASSIGNED_PRIMARY" - The replica where the new primary is going to be. At
+	// most one replica can have this value, and it's only present when the dataset
+	// has a primary switch in progress.
+	//   "PREVIOUSLY_ASSIGNED_PRIMARY" - The replica that was previously the
+	// primary, but is no longer assigned as the primary. All routing still goes to
+	// this replica, but it is no longer writable. Only set on the old primary
+	// during a primary switch. At most one replica at any moment can have this
+	// value.
+	//   "BACKFILLING" - The replica is not queryable yet since it's still
+	// backfilling.
+	ReplicaState string `json:"replicaState,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BackfillCompletionTime") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BackfillCompletionTime") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Replica) MarshalJSON() ([]byte, error) {
+	type NoMethod Replica
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ReplicaOptions: Options set by the user when creating the replica. These
+// include region-specific dataset values, for example default KMS key name.
+// When a resource is replicated, the destination region's replica contains
+// values that should be overwritten in the destination region.
+type ReplicaOptions struct {
+	// DefaultKmsKeyName: Optional. The default Cloud KMS encryption key resource
+	// name for the replica.
+	DefaultKmsKeyName string `json:"defaultKmsKeyName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DefaultKmsKeyName") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DefaultKmsKeyName") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ReplicaOptions) MarshalJSON() ([]byte, error) {
+	type NoMethod ReplicaOptions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ResourcePolicyMember: Output-only policy member strings of a Google Cloud
+// resource's built-in identity.
+type ResourcePolicyMember struct {
+	// IamPolicyNamePrincipal: Output only. IAM policy binding member referring to
+	// a Google Cloud resource by user-assigned name (https://google.aip.dev/122).
+	// If a resource is deleted and recreated with the same name, the binding will
+	// be applicable to the new resource. Example:
+	// `principal://parametermanager.googleapis.com/projects/12345/name/locations/us
+	// -central1-a/parameters/my-parameter`
+	IamPolicyNamePrincipal string `json:"iamPolicyNamePrincipal,omitempty"`
+	// IamPolicyUidPrincipal: Output only. IAM policy binding member referring to a
+	// Google Cloud resource by system-assigned unique identifier
+	// (https://google.aip.dev/148#uid). If a resource is deleted and recreated
+	// with the same name, the binding will not be applicable to the new resource
+	// Example:
+	// `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-
+	// central1-a/parameters/a918fed5`
+	IamPolicyUidPrincipal string `json:"iamPolicyUidPrincipal,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "IamPolicyNamePrincipal") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "IamPolicyNamePrincipal") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ResourcePolicyMember) MarshalJSON() ([]byte, error) {
+	type NoMethod ResourcePolicyMember
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type RestrictionConfig struct {
 	// Type: Output only. Specifies the type of dataset/table restriction.
 	//
@@ -8759,6 +9271,9 @@ type RoutineBuildStatus struct {
 	// ImageSizeBytes: Output only. The size of the image in bytes. Populated only
 	// after the build succeeds.
 	ImageSizeBytes int64 `json:"imageSizeBytes,omitempty,string"`
+	// InstalledPackages: Output only. The list of installed packages in the
+	// routine's execution environment. Populated only after the build succeeds.
+	InstalledPackages []*InstalledPackage `json:"installedPackages,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BuildDuration") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -9056,6 +9571,32 @@ func (s ScriptStatistics) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SearchIndexingStats: Statistics for a search indexing job. Populated as part
+// of JobStatistics2.
+type SearchIndexingStats struct {
+	// BaseTable: Output only. The base table for which the search index is being
+	// created or refreshed.
+	BaseTable *TableReference `json:"baseTable,omitempty"`
+	// IndexName: Output only. The name of the search index.
+	IndexName string `json:"indexName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BaseTable") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaseTable") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SearchIndexingStats) MarshalJSON() ([]byte, error) {
+	type NoMethod SearchIndexingStats
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // SearchStatistics: Statistics for a search query. Populated as part of
 // JobStatistics2.
 type SearchStatistics struct {
@@ -9097,6 +9638,30 @@ type SearchStatistics struct {
 
 func (s SearchStatistics) MarshalJSON() ([]byte, error) {
 	type NoMethod SearchStatistics
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SecureContext: A set of key-value pairs representing the secure context.
+type SecureContext struct {
+	// SecureParameterEntries: Optional. A set of key-value pairs representing the
+	// secure parameter values. They can be retrieved via the SECURE_CONTEXT()
+	// function and used to modify the run-time behavior of a query.
+	SecureParameterEntries googleapi.RawMessage `json:"secureParameterEntries,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "SecureParameterEntries") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SecureParameterEntries") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SecureContext) MarshalJSON() ([]byte, error) {
+	type NoMethod SecureContext
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -9481,6 +10046,7 @@ type StandardSqlDataType struct {
 	// is used because a JSON object cannot have duplicate field names.
 	//   "RANGE" - Encoded as a pair with types matching range_element_type. Pairs
 	// must begin with "[", end with ")", and be separated by ", ".
+	//   "UUID" - Encoded as a string.
 	TypeKind string `json:"typeKind,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ArrayElementType") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -9900,6 +10466,10 @@ type Table struct {
 	// populated for metastore partitioned tables. For other table formats, this is
 	// an output only field.
 	PartitionDefinition *PartitioningDefinition `json:"partitionDefinition,omitempty"`
+	// PolicyMember: Output only. Contains the resource identity token of the view
+	// that users can use to include in their policy bindings for authorization.
+	// This should be set only for views.
+	PolicyMember *ResourcePolicyMember `json:"policyMember,omitempty"`
 	// RangePartitioning: If specified, configures range partitioning for this
 	// table.
 	RangePartitioning *RangePartitioning `json:"rangePartitioning,omitempty"`
@@ -11742,6 +12312,32 @@ func (s UserDefinedFunctionResource) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// VectorSearchIndexingStats: Statistics for a vector search indexing job.
+// Populated as part of JobStatistics2.
+type VectorSearchIndexingStats struct {
+	// BaseTable: Output only. The base table for which the vector index is being
+	// created or refreshed.
+	BaseTable *TableReference `json:"baseTable,omitempty"`
+	// IndexName: Output only. The name of the vector index.
+	IndexName string `json:"indexName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BaseTable") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaseTable") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s VectorSearchIndexingStats) MarshalJSON() ([]byte, error) {
+	type NoMethod VectorSearchIndexingStats
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // VectorSearchStatistics: Statistics for a vector search query. Populated as
 // part of JobStatistics2.
 type VectorSearchStatistics struct {
@@ -11960,7 +12556,10 @@ func (c *DatasetsGetCall) AccessPolicyVersion(accessPolicyVersion int64) *Datase
 //
 // Possible values:
 //
-//	"DATASET_VIEW_UNSPECIFIED" - The default value. Default to the FULL view.
+//	"DATASET_VIEW_UNSPECIFIED" - The default value. Defaults to the BASIC
+//
+// view.
+//
 //	"METADATA" - View metadata information for the dataset, such as
 //
 // friendlyName, description, labels, etc.
@@ -11969,7 +12568,15 @@ func (c *DatasetsGetCall) AccessPolicyVersion(accessPolicyVersion int64) *Datase
 //
 // for one or more entities.
 //
-//	"FULL" - View both dataset metadata and ACL information.
+//	"FULL" - Includes everything from BASIC_REPLICA_METADATA_VIEW plus full
+//
+// replica information.
+//
+//	"BASIC" - View both dataset metadata and ACL information.
+//	"BASIC_REPLICA_METADATA_VIEW" - Includes everything from the BASIC view
+//
+// plus basic replication metadata, excluding fields that require cross-region
+// requests.
 func (c *DatasetsGetCall) DatasetView(datasetView string) *DatasetsGetCall {
 	c.urlParams_.Set("datasetView", datasetView)
 	return c
