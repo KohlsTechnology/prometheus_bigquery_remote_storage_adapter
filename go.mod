@@ -11,6 +11,7 @@ require (
 	github.com/prometheus/common v0.75.0
 	github.com/prometheus/prometheus v2.5.0+incompatible
 	github.com/stretchr/testify v1.12.1
+	go.uber.org/automaxprocs v1.6.0
 	google.golang.org/api v0.319.0
 	gopkg.in/alecthomas/kingpin.v2 v2.2.6
 )

@@ -39,6 +39,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/prometheus/common/promslog"
 	"github.com/prometheus/prometheus/prompb"
+	// Sets GOMAXPROCS to match the container's CPU quota (cgroup) instead of the
+	// host's core count, so the Go runtime does not oversubscribe the container.
+	_ "go.uber.org/automaxprocs"
 	"gopkg.in/alecthomas/kingpin.v2"
 )
 
